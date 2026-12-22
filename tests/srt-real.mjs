@@ -60,11 +60,46 @@ async function killAllSrtWin() {
   }
 }
 
+/** Kill every srt-win.exe and wait for the persistent-grant lock to clear.
+ *
+ * Called at the start of every step so no step inherits state from a previous
+ * one (P0.3), and so a second `npm run test:real` run starts clean even if the
+ * first run left an orphan holding `.acl-init.lock` (P1).
+ */
+async function cleanSlate() {
+  await killAllSrtWin();
+
+  // Query persistent_grants.state until it reports "none". While a helper holds
+  // .acl-init.lock, state is "present"; once all helpers are dead and the lock
+  // is released, ASRT reports "none".
+  const srtWin = process.env.VENDORED_SRT_WIN_EXE;
+  if (!srtWin) return; // nothing to query without the binary
+
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    try {
+      const { stdout } = await execFileAsync(srtWin, ["user", "status"], {
+        timeout: 10_000,
+        windowsHide: true,
+      });
+      const status = JSON.parse(String(stdout));
+      if (!status.persistent_grants || status.persistent_grants.state === "none") {
+        return;
+      }
+    } catch {
+      // srt-win.exe may not answer yet; retry.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  throw new Error("cleanSlate: persistent_grants.state did not reach 'none' within the bound");
+}
+
 function pass(what, detail) {
   console.log(`PASS ${what}${detail ? `: ${detail}` : ""}`);
 }
 
 async function step(name, fn) {
+  await cleanSlate();
   try {
     await fn();
   } catch (error) {
@@ -74,7 +109,7 @@ async function step(name, fn) {
 }
 
 // A clean slate: a leaked helper from an earlier run would make every step below lie.
-await killAllSrtWin();
+await cleanSlate();
 
 // ---------------------------------------------------------------------------
 // Defect 1 — a consumer's env variable must reach the sandboxed child.
