@@ -170,13 +170,13 @@ it asserts that a consumer's env reaches the child, that `dispose()` leaves no
 
 ### Pre-commit guard
 
-`npm run precommit` (`.dev/precommit.mjs`) runs before every commit: it compares the
+`npm run precommit` (`precommit.mjs`) runs before every commit: it compares the
 version in `package.json` against the latest published version of `pi-confinement-core` on
 npm and aborts the commit when the local version is not newer. Install the hook once:
 
 ```sh
 # .git/hooks/pre-commit (not tracked — copy manually after a fresh clone)
-printf '#!/bin/sh\nnode --experimental-strip-types .dev/precommit.mjs\n' > .git/hooks/pre-commit
+printf '#!/bin/sh\nnode --experimental-strip-types precommit.mjs\n' > .git/hooks/pre-commit
 chmod +x .git/hooks/pre-commit
 ```
 
@@ -192,7 +192,7 @@ works. Set `VENDORED_SRT_WIN_EXE` to the path of the vendored `srt-win.exe` bina
 
 ### Measured on this machine (2026-12-22)
 
-- **The boundary works.** Inside a wrapped command, `cat C:\Users\Bia\.ssh\<file>` returns
+- **The boundary works.** Inside a wrapped command, `cat C:\Users\<you>\.ssh\<file>` returns
   `Permission denied`; the same read outside the sandbox succeeds. Reproduced by
   `npm run test:real` (`PASS denyRead`).
 - **The first probe after an install is slow.** `initialize()` runs the WFP egress verify

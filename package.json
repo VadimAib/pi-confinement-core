@@ -4,7 +4,7 @@
   "type": "module",
   "description": "The importable Pi sandbox seam: wrapSpawn, loadPolicy, and the SandboxProvider contract. No Pi dependency.",
   "license": "MIT",
-  "author": "Bia <tribebia@gmail.com>",
+  "author": "pi-confinement-core maintainers",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/VadimAib/pi-confinement-core.git"
@@ -33,10 +33,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p .dev/tsconfig.json",
-    "test": "node --experimental-strip-types .dev/tests/index.mjs",
-    "test:real": "node --experimental-strip-types .dev/tests/srt-real.mjs",
-    "precommit": "node --experimental-strip-types .dev/precommit.mjs"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --experimental-strip-types tests/index.mjs",
+    "test:real": "node --experimental-strip-types tests/srt-real.mjs",
+    "precommit": "node --experimental-strip-types precommit.mjs"
   },
   "peerDependencies": {
     "@anthropic-ai/sandbox-runtime": "0.0.84"
