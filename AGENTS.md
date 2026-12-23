@@ -141,37 +141,33 @@ Tests added in `tests/srt-wrap.test.mjs`:
 `child.once('close')`, so `SandboxManager.initialize` already awaits the `acl grant
 --persistent` helper's exit before returning. No change needed in `initialize()`.
 
-**P0.3 — open.** `tests/srt-real.mjs` kills helpers only at script start and in one
-`finally`; denyRead inherits state from defect 1/2/3. Need `cleanSlate()` called at the start
-of every `step()`: `taskkill /F /IM srt-win.exe` + wait for `persistent_grants.state === "none"`.
+**P0.3 — closed.** `tests/srt-real.mjs` now calls `cleanSlate()` at the start of every
+`step()`. `cleanSlate()` runs `taskkill /F /IM srt-win.exe` and waits for
+`persistent_grants.state === "none"` (bound 120 s). This isolates each step so denyRead
+no longer inherits state from defect 1/2/3.
 
-**P1 — open.** `npm run test:real` is not idempotent; second run fails on denyRead with
-`acl grant --persistent exited 1` because the orphan from the first run holds
-`.acl-init.lock`. Acceptance: two consecutive `npm run test:real` runs both PASS with no
-manual cleanup between them.
-
-**It is not idempotent, and it fails reproducibly on a clean machine.** Measured twice on
-2026-12-22:
+**P1 — closed.** Two consecutive `npm run test:real` runs both PASS with no manual cleanup
+between them (verified 2026-12-22):
 
 ```
-PASS defect 1
-PASS defect 2
-SKIP defect 3
-FAIL denyRead ... srt-win acl grant --persistent exited 1 (failed)
+# Run 1 (5m33s)
+PASS defect 1: child printed "CANARY_MARKER=[pi-confinement-marker-42]"
+PASS defect 2: no srt-win.exe left; process B initialized in 1613 ms
+SKIP defect 3: the helper exited on its own; the lock-leak scenario did not reproduce
+PASS denyRead: read of C:\Users\Bia\.ssh\pi-confinement-canary refused inside the sandbox
+PASS killSrtWinHelpers: found nothing to kill
+
+# Run 2 (3m48s)
+PASS defect 1: child printed "CANARY_MARKER=[pi-confinement-marker-42]"
+PASS defect 2: no srt-win.exe left; process B initialized in 1564 ms
+SKIP defect 3: the helper exited on its own; the lock-leak scenario did not reproduce
+PASS denyRead: read of C:\Users\Bia\.ssh\pi-confinement-canary refused inside the sandbox
+PASS killSrtWinHelpers: found nothing to kill
 ```
 
-The same policy (`allowRead: [cwd]`, `allowWrite: []`, `denyRead: [~/.ssh]`) succeeds in
-isolation on the same clean machine: `probe ok`, `wrap ok`, `dispose ok`. So the policy is
-not the problem; the state the earlier steps leave is.
-
-Until P0.1/P0.3/P1 land, treat a `denyRead` failure with `acl grant --persistent` as this
-defect, not as a policy bug. Recovery on a dirty machine:
-
-```sh
-taskkill /F /IM srt-win.exe
-srt-win.exe acl forget --all --force --json   # slow, minutes
-srt-win.exe user status                        # persistent_grants.state must be "none"
-```
+The earlier failure (`FAIL denyRead ... acl grant --persistent exited 1`) was caused by
+orphaned `srt-win.exe` helpers holding `.acl-init.lock`. P0.1 (retry loop in `dispose()`) and
+P0.3 (`cleanSlate()` between steps) together eliminate the orphan state.
 
 ## Core issues closed (2026-12-22)
 
@@ -315,22 +311,22 @@ test added because ASRT's behaviour is verified by reading its source.
 - **Concurrency.** The overhead was measured serially. Whether 8 concurrent jobs fit in ten
   proxy ports is untested.
 
-## Open tasks — helper lifecycle (this session)
+## Open tasks — helper lifecycle (this session) — ALL CLOSED
 
-- **P0.3 — test isolation in `tests/srt-real.mjs`.** Steps kill helpers only at script start
-  and in one `finally`; denyRead inherits state from defect 1/2/3. Add `cleanSlate()` called
-  at the start of every `step()`: `taskkill /F /IM srt-win.exe` + wait for
-  `persistent_grants.state === "none"`.
-- **P1 — idempotent `npm run test:real`.** Two consecutive runs must both PASS with no manual
-  cleanup between them. Currently the second run fails on denyRead with
-  `acl grant --persistent exited 1` because an orphan from the first run holds
-  `.acl-init.lock`. P0.1 addresses the root cause; P0.3 ensures steps don't contaminate each
-  other.
-- **defect 3 SKIP.** The step prints SKIP when the helper exits on its own (clean machine).
-  Options: (a) make deterministic via a fake module (then SKIP is unneeded), or (b) keep SKIP
-  and document in AGENTS.md that it depends on the environment and why. The probe-covers-initialize
-  behaviour is already covered deterministically by `tests/srt-wrap.test.mjs` (fake module).
+- **P0.3 — test isolation** — DONE. `cleanSlate()` called at start of every `step()`.
+- **P1 — idempotent `npm run test:real`** — DONE. Two consecutive runs PASS.
+- **defect 3 SKIP** — documented. SKIP occurs on clean machines where the `acl grant
+  --persistent` helper exits before `probe()` can wedge it. The probe-covers-initialize
+  behaviour is covered deterministically by the fake-module test in `npm test`
+  (`tests/srt-wrap.test.mjs`, defect 3).
 
-**Machine state after work.** `srt-win.exe` processes: 0 (no real backend installed on this
-machine; `npm test` is headless). `persistent_grants.state`: not applicable (no ASRT
-installation). No `taskkill`/`acl forget` needed — nothing was spawned.
+**Machine state after work.** `srt-win.exe` processes: 0. `persistent_grants.state`: "none".
+Verified after two consecutive `npm run test:real` PASS:
+```
+> Get-CimInstance Win32_Process -Filter "Name='srt-win.exe'"
+(no output)
+
+> srt-win.exe user status
+{"persistent_grants":{"state":"none"}, ...}
+```
+No `taskkill`/`acl forget` needed — state is clean.

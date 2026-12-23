@@ -2,6 +2,22 @@
 
 ## 0.1.0 — unreleased
 
+### Fixed (helper lifecycle — P0.1/P0.3/P1)
+
+- **`srt.ts`: `dispose()` does not kill late-appearing srt-win helpers (P0.1).**
+  `killSrtWinHelpers` now loops `list → kill → wait(200 ms) → list` (up to 5 iterations).
+  An empty first listing triggers one more wait-and-re-list to catch late helpers. If
+  helpers remain after the bound it throws: `could not kill srt-win helpers after 5
+  iterations: ...`. `SrtProviderOptions.listHelpers` is injected so the retry is
+  unit-testable without a real machine.
+- **`tests/srt-real.mjs`: no step isolation (P0.3).** `cleanSlate()` now runs at the start
+  of every `step()`: `taskkill /F /IM srt-win.exe` plus a wait for
+  `persistent_grants.state === "none"` (bound 120 s). denyRead no longer inherits state
+  from defect 1/2/3.
+- **`npm run test:real` idempotency (P1).** With P0.1 + P0.3 the second consecutive run no
+  longer fails on denyRead with `acl grant --persistent exited 1`. Two consecutive runs
+  both PASS on a clean machine (verified 2026-12-22).
+
 ### Fixed (review P0)
 
 1. **`srt.ts`: `wrapWithSandboxArgv` was not awaited.** ASRT returns
