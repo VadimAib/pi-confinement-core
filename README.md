@@ -34,6 +34,22 @@ npm i @anthropic-ai/sandbox-runtime@0.0.84
 
 Without it, levels `none` and `policy` still work; `kernel` fails closed (probe throws).
 
+## Versioning
+
+`pi-confinement-core` follows semantic versioning. The `1.0.0` release freezes the public
+API: `wrapSpawn`, `loadPolicy`, `probePolicy`, `shutdown`, and all types (`Level`,
+`SpawnSpec`, `WrappedSpawn`, `SandboxProvider`, `SandboxPolicy`) will not change without a
+new major release. The `SandboxProvider` contract (`probe` / `wrap` / `dispose`,
+`contractVersion 2`) is likewise frozen.
+
+Consumers on `^0.1.0` should bump to `^1.0.0` to adopt. No code change is required — every
+export used by `pi-confinement` and `pi-agent-brief` is present and behaves the same.
+
+The optional peer dependency `@anthropic-ai/sandbox-runtime` is pinned exactly to
+`0.0.84` (`peerDependenciesMeta` marks it optional). Do not drift to `latest` or a range:
+ASRT is a Beta Research Preview with documented breaking changes, and the seam isolates
+that churn to the `srt` backend only.
+
 ## Publishing
 
 Versions are published to npm only; there are no tags or releases on GitHub. The

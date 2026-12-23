@@ -11,6 +11,19 @@ Consumers currently on `^0.1.0` will not pick this up automatically — bump to 
 to adopt. No API change is required: every export used by `pi-confinement` and
 `pi-agent-brief` is present and behaves the same.
 
+### Upgrading from 0.x → 1.0.0
+
+No code changes are required. The public API is unchanged:
+
+```diff
+- "pi-confinement-core": "^0.1.0"
++ "pi-confinement-core": "^1.0.0"
+```
+
+Run your consumer's `typecheck` and `test` after bumping. The `SandboxProvider`
+contract (`probe` / `wrap` / `dispose`, `contractVersion 2`) is frozen: future
+backward-incompatible changes require a new major release.
+
 ### Fixed (helper lifecycle — P0.1/P0.3/P1)
 
 - **`srt.ts`: `dispose()` does not kill late-appearing srt-win helpers (P0.1).**
