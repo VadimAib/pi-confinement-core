@@ -8,9 +8,22 @@ depends on it and adds the status line, `/confine`, and the `tool_call` guard.
 
 ## Install
 
+### From npm
+
 ```sh
 npm i pi-confinement-core
 ```
+
+### From GitHub
+
+```sh
+npm i https://github.com/VadimAib/pi-confinement-core.git
+# or
+npm i github:VadimAib/pi-confinement-core
+```
+
+The GitHub install tracks `master` — there are **no tags and no releases** on GitHub.
+Versions are published to npm only; the GitHub copy is the source, not a release.
 
 The sandbox engine (`@anthropic-ai/sandbox-runtime@0.0.84`) is an **optional peer
 dependency**. Install it only when you want the kernel level:
@@ -154,6 +167,21 @@ npm run test:real   # opt-in: spawns srt-win.exe, applies ACLs, starts the proxi
 machine's install state. `npm run test:real` is the fact check on a provisioned machine:
 it asserts that a consumer's env reaches the child, that `dispose()` leaves no
 `srt-win.exe` behind, and that a `denyRead` path is refused inside the wrapped command.
+
+### Pre-commit guard
+
+`npm run precommit` (`.dev/precommit.mjs`) runs before every commit: it compares the
+version in `package.json` against the latest published version of `pi-confinement-core` on
+npm and aborts the commit when the local version is not newer. Install the hook once:
+
+```sh
+# .git/hooks/pre-commit (not tracked — copy manually after a fresh clone)
+printf '#!/bin/sh\nnode --experimental-strip-types .dev/precommit.mjs\n' > .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+```
+
+The hook is a safety net for the rule: commit only to a version newer than what is on npm.
+No tags or releases are made on GitHub — versions are published to npm only.
 
 ## Windows
 

@@ -33,9 +33,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types tests/index.mjs",
-    "test:real": "node --experimental-strip-types tests/srt-real.mjs"
+    "typecheck": "tsc --noEmit -p .dev/tsconfig.json",
+    "test": "node --experimental-strip-types .dev/tests/index.mjs",
+    "test:real": "node --experimental-strip-types .dev/tests/srt-real.mjs",
+    "precommit": "node --experimental-strip-types .dev/precommit.mjs"
   },
   "peerDependencies": {
     "@anthropic-ai/sandbox-runtime": "0.0.84"
