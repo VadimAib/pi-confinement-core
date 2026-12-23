@@ -1,10 +1,21 @@
 // tests/index.mjs — runs every test file. Headless, no Pi, no tokens.
 // A failing assert throws and exits non-zero.
-import "./none.test.mjs";
-import "./policy.test.mjs";
-import "./registry.test.mjs";
-import "./seam.test.mjs";
-import "./load-policy.test.mjs";
-import "./srt.test.mjs";
-import "./srt-wrap.test.mjs";
+// tests/index.mjs — runs every test file. Headless, no Pi, no tokens.
+// A failing assert throws and exits non-zero.
+// Modules are awaited sequentially so their shared global registry is not
+// interleaved by top-level awaits.
+for (const mod of [
+  "./none.test.mjs",
+  "./policy.test.mjs",
+  "./registry.test.mjs",
+  "./seam.test.mjs",
+  "./load-policy.test.mjs",
+  "./srt.test.mjs",
+  "./srt-wrap.test.mjs",
+  "./dispose.test.mjs",
+  "./probe-policy.test.mjs",
+  "./wrap-spawn.test.mjs",
+]) {
+  await import(mod);
+}
 console.log("all tests passed");

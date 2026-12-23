@@ -89,6 +89,14 @@ export const registry = {
     getOrCreateSlot().probes.delete(name);
   },
 
+  /** Test-only: drop every provider and probe, restoring a clean slate.
+   *  Not part of the public barrel; imported directly from this module in tests. */
+  clearAll(): void {
+    const slot = getOrCreateSlot();
+    slot.providers.clear();
+    slot.probes.clear();
+  },
+
   /** The contract version this copy of the library implements. */
   get contractVersion(): number {
     return CONTRACT_VERSION;

@@ -131,6 +131,7 @@ console.log("ok - wrapSpawn kernel either wraps or throws (never lies)");
 // for the life of the process.
 // ---------------------------------------------------------------------------
 {
+  registry.clearAll(); // isolate from other test files that share the "srt" registry entry
   let attempts = 0;
   registry.register({
     name: "srt",
@@ -167,6 +168,7 @@ console.log("ok - wrapSpawn kernel either wraps or throws (never lies)");
   const second = await wrapSpawn(input, kernelPolicy);
   assert.strictEqual(second.command, "wrapped", "a transient failure must be retried");
   assert.strictEqual(attempts, 2, "the failed probe must not be cached");
+  registry.clearAll(); // leave the registry clean for the next test file
 }
 
 console.log("ok - a failed probe is retried, not cached");

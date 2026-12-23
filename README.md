@@ -34,6 +34,50 @@ npm i @anthropic-ai/sandbox-runtime@0.0.84
 
 Without it, levels `none` and `policy` still work; `kernel` fails closed (probe throws).
 
+## Publishing
+
+Versions are published to npm only; there are no tags or releases on GitHub. The
+pre-commit guard (`precommit.mjs`) aborts a commit unless the local version is newer than
+the latest published version of `pi-confinement-core`.
+
+### SLSA provenance
+
+Publish from GitHub Actions with `id-token: write` (OIDC) and run `npm publish
+--provenance` (npm 10.x, this machine runs 10.9.9): npm signs the build and attaches
+SLSA provenance to the published package version. The workflow below publishes on a
+manual `release` dispatch (or on a version tag) and is the provenance step of a 1.0.0
+release:
+
+```yaml
+name: release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # OIDC trust with npm for provenance signing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+```
+
+`npm publish --provenance` emits SLSA Build L1 provenance; it appears on the package
+page on npm and consumers can verify the published package against it. A local publish
+without the Actions OIDC context produces no provenance — that is fine for pre-1.0
+iterations, but a stable release must carry it.
+
 ## Module resolution
 
 `main` and `exports` point at `src/index.ts` (TypeScript source, no build step). Consumers

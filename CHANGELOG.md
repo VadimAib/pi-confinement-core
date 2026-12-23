@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 1.0.0 — stable
+
+First stable release. The public API is fixed: `wrapSpawn`, `loadPolicy` and the
+`SandboxProvider` contract (`probe` / `wrap` / `dispose`, `contractVersion 2`) will not
+change without a new major release. The surface is documented in the README ("API").
+Levels `none`, `policy`, `kernel` are fixed; `vm` is out of scope.
+
+Consumers currently on `^0.1.0` will not pick this up automatically — bump to `^1.0.0`
+to adopt. No API change is required: every export used by `pi-confinement` and
+`pi-agent-brief` is present and behaves the same.
 
 ### Fixed (helper lifecycle — P0.1/P0.3/P1)
 

@@ -1,6 +1,6 @@
 {
   "name": "pi-confinement-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "The importable Pi sandbox seam: wrapSpawn, loadPolicy, and the SandboxProvider contract. No Pi dependency.",
   "license": "MIT",
